@@ -18,10 +18,9 @@ concurrency:
 
 jobs:
   divelet-ml:
-    # Its smoke test is every notebook x 2 browsers x 2 kernels x 2 apps. divelet-ml splits it over 12 jobs, whose
-    # test time adds up to about 75 minutes; here it runs in one, so the limit is well above that.
+    # The build runs every jl-forge step on both kernels; a one-notebook smoke test checks that the sites load.
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -53,31 +52,11 @@ jobs:
       - name: Build xeus-python and Pyodide sites
         working-directory: divelet-ml
         run: ./build.sh
-      # WebKit's install took 0.9 minutes in divelet-ml's CI and over 20 here on some runs, so the two parts are
-      # separate steps (their timings show which is slow) and the download is cached. The cache is saved right
-      # after the install: this job runs over an hour, and a failure at the end would otherwise lose it.
-      - name: Restore Playwright's WebKit
-        id: webkit-cache
-        uses: actions/cache/restore@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-webkit-${{ runner.os }}-${{ hashFiles('divelet-ml/uv.lock') }}
-      - name: Install WebKit's system packages
-        working-directory: divelet-ml
-        run: uv run --group browser playwright install-deps webkit
-      - name: Install WebKit for the iPad smoke test
-        working-directory: divelet-ml
-        run: uv run --group browser playwright install webkit
-      - name: Save Playwright's WebKit
-        if: steps.webkit-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ steps.webkit-cache.outputs.cache-primary-key }}
       - name: Browser smoke test
-        # divelet-ml's own: every notebook in each kernel and app, with no error output and no other host.
+        # One notebook per kernel, in Lab: enough to see that the sites jl-forge built load and run. Running every
+        # notebook is divelet-ml's own CI's job, and takes hours on one runner.
         working-directory: divelet-ml
-        run: uv run --group browser pytest tests/smoke_test.py -v
+        run: uv run --group browser pytest tests/smoke_test.py -v -k "chrome and lab and 02.01_ndarray"
       - name: Upload screenshots of notebooks that did not finish
         if: failure()
         uses: actions/upload-artifact@v7
