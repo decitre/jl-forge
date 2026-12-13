@@ -103,9 +103,9 @@ jobs:
       - name: Point lite-build.sh at this jl-forge
         working-directory: lmlite
         run: |
-          # Two installs use JL_FORGE_VERSION; if they change, fail here instead of testing the released jl-forge.
+          # Three installs use JL_FORGE_VERSION (two with [xeus], one without); if they change, fail here instead of testing the released jl-forge.
           [ "$(grep -c 'jl-forge\$JL_FORGE_VERSION' scripts/lite-build.sh)" = 1 ]
-          [ "$(grep -c 'jl-forge\[xeus\]\$JL_FORGE_VERSION' scripts/lite-build.sh)" = 1 ]
+          [ "$(grep -c 'jl-forge\[xeus\]\$JL_FORGE_VERSION' scripts/lite-build.sh)" = 2 ]
           sed -i \
             -e "s|\"jl-forge\[xeus\]\$JL_FORGE_VERSION\"|\"${GITHUB_WORKSPACE}/jl-forge[xeus]\"|" \
             -e "s|\"jl-forge\$JL_FORGE_VERSION\"|\"${GITHUB_WORKSPACE}/jl-forge\"|" \
