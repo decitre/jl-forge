@@ -45,6 +45,7 @@ include = ["/src", "/tests", "/LICENSE", "/NOTICE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-q --tb=short"
 
 [tool.ruff]
 line-length = 120
