@@ -32,7 +32,7 @@ venv "$WORKSPACE/venv-xeus" "jupyterlite-xeus>=5,<6"  # the supported major; see
 PATH="$WORKSPACE/venv-xeus/bin:$PATH"
 cp notebooks/*.ipynb "$WORKSPACE/content-xeus/"
 jl-forge notebooks "$WORKSPACE/content-xeus" --strip
-XEUS_PREFIX=$(jl-forge xeus-env --micromamba --cache-dir "$CACHE/xeus" --pyproject pyproject.toml)
+XEUS_PREFIX=$(jl-forge xeus-env --cache-dir "$CACHE/xeus" --pyproject pyproject.toml)
 mounts=$(jl-forge xeus-mount src/jl_forge_demo --prefix "$XEUS_PREFIX")
 EMPACK_CONFIG=$(jl-forge xeus-pack-config --out "$WORKSPACE/empack.yml")
 # Each build runs from its own directory: its doit database (.jupyterlite.doit.db) lives in the

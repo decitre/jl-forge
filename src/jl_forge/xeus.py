@@ -45,17 +45,12 @@ def create_env(
 ) -> Path:
     """Solve ``specs`` for emscripten-wasm32 into ``<root_prefix>/envs/<env_name>`` and return that prefix.
 
-    jupyterlite-xeus creates the environment, unless ``micromamba`` is set: micromamba then
-    runs from here, with its solver output when ``verbose``.
+    micromamba runs from here, with its solver output when ``verbose``. ``micromamba`` is ignored, and kept
+    for callers written when jupyterlite-xeus could create the environment.
     """
     root_prefix = Path(root_prefix)
     prefix = env_prefix(root_prefix, env_name)
-    if micromamba:
-        _run_micromamba(micromamba_args(prefix, root_prefix, specs, channels), root_prefix, verbose)
-    else:
-        from jupyterlite_xeus.create_conda_env import create_conda_env_from_specs
-
-        create_conda_env_from_specs(env_name=env_name, root_prefix=root_prefix, specs=specs, channels=channels)
+    _run_micromamba(micromamba_args(prefix, root_prefix, specs, channels), root_prefix, verbose)
     return prefix
 
 
@@ -93,7 +88,7 @@ def empack_config(out: Path) -> Path:
 
 
 def micromamba_args(prefix: Path, root_prefix: Path, specs: list[str], channels: list[str]) -> list[str]:
-    """``micromamba`` arguments creating ``prefix``; the flags match those jupyterlite-xeus uses."""
+    """``micromamba`` arguments creating ``prefix``; the flags match those jupyterlite-xeus 5 used."""
     channel_args = [arg for channel in channels for arg in ("--channel", channel)]
     return [
         "create",

@@ -67,7 +67,7 @@ uv run --group dev ruff check src tests examples && uv run --group dev ruff form
 
 `testpaths` is limited to `tests/`: the demo workspace contains conda packages whose own test files would otherwise be collected.
 
-xeus tests replace `jupyterlite_xeus` and `micromamba` with fakes, so they check the commands jl-forge issues, not that the environment can be solved. The demo build covers the real thing.
+xeus tests replace `micromamba` with a fake, so they check the commands jl-forge issues, not that the environment can be solved. The demo build covers the real thing.
 
 ### Building a Wheel
 
@@ -217,13 +217,13 @@ empack looks for its default configuration under `sys.prefix/share/empack`. Ephe
 
 Both builds ran from the same working directory, so they share `.jupyterlite.doit.db` and the second skips the copy tasks as up to date. `--lite-dir` doesn't move the database. Run each build from its own directory, with absolute paths ([details](USAGE.md#complete-build-script)).
 
-### `micromamba is needed…` or `micromamba not found on PATH`?
+### `micromamba not found on PATH`?
 
-Both `jl-forge xeus-env` modes need micromamba on `PATH`: the first message comes from jupyterlite-xeus (default mode), the second from `--micromamba` mode.
+`jl-forge xeus-env` needs micromamba on `PATH`.
 
 ### `Could not solve for environment specs`, mentioning `pycparser` or `xeus-python-shell-lite`?
 
-micromamba can't solve the specs jl-forge sends it, usually because a dependency of the project conflicts with the xeus-python packages. Run `jl-forge xeus-env --micromamba --verbose` to see the solver output (`-vvv`) and check the specs it was given, then loosen or drop the constraint that conflicts; `--exclude` leaves a dependency out.
+micromamba can't solve the specs jl-forge sends it, usually because a dependency of the project conflicts with the xeus-python packages. Run `jl-forge xeus-env --verbose` to see the solver output (`-vvv`) and check the specs it was given, then loosen or drop the constraint that conflicts; `--exclude` leaves a dependency out.
 
 ### Voici shows "No kernel available" with Pyodide?
 
