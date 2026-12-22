@@ -9,7 +9,7 @@ pip install 'jl-forge[pyodide]' jupyterlite-core jupyterlite-pyodide-kernel   # 
 pip install 'jl-forge[xeus]' jupyterlite-core                      # xeus-python site (adds jupyterlite-xeus)
 ```
 
-Install jl-forge in the build environment, next to `jupyterlite-core` and the kernel, not with `pipx` or `uv tool`: `pyodide-dist` reads the Pyodide version from the installed kernel, and `xeus-env` and `xeus-pack-config` import jupyterlite-xeus and empack. In a uv project, `uv add --dev jl-forge` does it. Building both sites needs one environment per kernel; see [RUNTIME.md](RUNTIME.md). micromamba is required for xeus-python environments.
+Install jl-forge in the build environment, next to `jupyterlite-core` and the kernel, not with `pipx` or `uv tool`: `pyodide-dist` reads the Pyodide version from the installed kernel, and `xeus-pack-config` imports empack, which comes with jupyterlite-xeus. In a uv project, `uv add --dev jl-forge` does it. Building both sites needs one environment per kernel; see [RUNTIME.md](RUNTIME.md). micromamba is required for xeus-python environments.
 
 `pyproject.toml` only needs `[project.dependencies]`; a `[build-system]` and a package are needed only for `pyodide-install` and `xeus-mount`, when notebooks import your own package.
 
@@ -43,7 +43,7 @@ Creates an emscripten-wasm32 conda environment for `--XeusAddon.prefix`, and pri
 - `--cache-dir DIR` creates it once and reuses it while the specs and channels stay the same, skipping the solve and download (minutes). Each set of specs gets its own `DIR/<hash>/envs/xeus-kernels`; downloaded packages are shared in `DIR/pkgs`. Unpinned specs aren't refreshed while cached: delete the directory to pick up new releases.
 
 ```bash
-XEUS_PREFIX=$(jl-forge xeus-env --micromamba --cache-dir ~/.cache/jl-forge/xeus --pyproject pyproject.toml)
+XEUS_PREFIX=$(jl-forge xeus-env --cache-dir ~/.cache/jl-forge/xeus --pyproject pyproject.toml)
 ```
 
 | Option | Effect |
@@ -51,8 +51,8 @@ XEUS_PREFIX=$(jl-forge xeus-env --micromamba --cache-dir ~/.cache/jl-forge/xeus 
 | `--extras A B` | Add `[project.optional-dependencies]` groups; unknown extras only warn |
 | `--exclude A B` | Leave packages out |
 | `--channel URL` | A conda channel, in priority order; repeat it. Replaces the default channels, so list conda-forge too |
-| `--micromamba` | Call micromamba directly instead of `jupyterlite_xeus.create_conda_env` |
-| `--verbose` | Pass `-vvv` to micromamba (with `--micromamba`) |
+| `--micromamba` | No effect, kept for existing scripts: micromamba is always called directly |
+| `--verbose` | Pass `-vvv` to micromamba |
 
 The default channels are conda-forge and emscripten-forge-4x. To build from another emscripten-forge channel, such as 6x, list them all: `--channel https://conda.anaconda.org/conda-forge --channel https://repo.prefix.dev/emscripten-forge/6x`. A different channel can change the Python version and the package builds (see [COMPATIBILITY](COMPATIBILITY.md#pyarrow-misreads-int32-arrays-on-xeus-python-in-emscripten-forge-4x)); the demo is only tested on the default.
 
@@ -206,7 +206,7 @@ from jl_forge import dependencies, notebooks, pyodide, xeus
 project = dependencies.load_project(Path("pyproject.toml"))
 specs = dependencies.to_specs(dependencies.collect_requirements(project, extras=["lab"], baseline=xeus.XEUS_RUNTIME))
 
-prefix = xeus.create_env(Path("workspace/xeus"), specs, micromamba=True)
+prefix = xeus.create_env(Path("workspace/xeus"), specs)
 mounts = xeus.mount(Path("src/mypkg"), prefix)
 
 nb = notebooks.read(Path("demo.ipynb"))
@@ -241,7 +241,7 @@ WS="$PWD/workspace"   # absolute: each build below runs from its own directory
 
 # xeus-python, from a venv with jupyterlite-core + jupyterlite-xeus
 jl-forge notebooks workspace/content-xeus --strip
-XEUS_PREFIX=$(jl-forge xeus-env --micromamba --cache-dir ~/.cache/jl-forge/xeus --pyproject pyproject.toml)
+XEUS_PREFIX=$(jl-forge xeus-env --cache-dir ~/.cache/jl-forge/xeus --pyproject pyproject.toml)
 mkdir -p "$WS/lite-xeus"
 (cd "$WS/lite-xeus" && jupyter lite build --contents "$WS/content-xeus" --output-dir "$WS/public/xeus" \
   --XeusAddon.prefix="$XEUS_PREFIX" \

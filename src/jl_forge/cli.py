@@ -101,7 +101,7 @@ def _xeus_env(args) -> None:
     options = dict(micromamba=args.micromamba, verbose=args.verbose)
     if args.channel:
         options["channels"] = args.channel
-    with _stdout_to_stderr():  # micromamba and jupyterlite-xeus print to stdout
+    with _stdout_to_stderr():  # micromamba prints to stdout
         if args.cache_dir:
             prefix = xeus.cached_env(args.cache_dir, specs, **options)
         else:
@@ -268,10 +268,8 @@ def main(argv: list[str] | None = None) -> int:
         help="Conda channel, in priority order; repeat it. Replaces the default channels "
         f"({', '.join(xeus.XEUS_CHANNELS)})",
     )
-    p.add_argument(
-        "--micromamba", action="store_true", help="Run micromamba from jl-forge rather than through jupyterlite-xeus"
-    )
-    p.add_argument("--verbose", action="store_true", help="Show micromamba solver output (-vvv); needs --micromamba")
+    p.add_argument("--micromamba", action="store_true", help="No effect: micromamba is always called directly")
+    p.add_argument("--verbose", action="store_true", help="Show micromamba solver output (-vvv)")
     p.set_defaults(func=_xeus_env)
 
     p = sub.add_parser(
