@@ -27,7 +27,10 @@ def prepend_to_first_code_cell(notebook: dict, line: str) -> bool:
             source = cell.get("source", [])
             if isinstance(source, str):
                 source = source.splitlines(keepends=True)
-            if not source or source[0] != line:
+            # Notebook source may be chunked, use CRLF, or omit its final newline.
+            text = "".join(source).replace("\r\n", "\n")
+            prefix = line.replace("\r\n", "\n")
+            if not source or not (text.startswith(prefix) or text == prefix.removesuffix("\n")):
                 cell["source"] = [line, *source]
             return True
     return False
