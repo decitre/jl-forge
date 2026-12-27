@@ -1,3 +1,5 @@
+import pytest
+
 from jl_forge.cli import main
 from jl_forge.notebooks import prepend_to_first_code_cell, read, strip, write
 
@@ -35,6 +37,21 @@ def test_prepend_is_idempotent_and_roundtrips(tmp_path):
     path = tmp_path / "a.ipynb"
     write(path, nb)
     assert read(path) == nb
+
+
+@pytest.mark.parametrize("source", ["import x", ["import x"], ["import ", "x"], ["import x\r\n", "x.run()"]])
+def test_prepend_preserves_an_existing_first_line(source):
+    nb = _nb()
+    nb["cells"][1]["source"] = source
+    assert prepend_to_first_code_cell(nb, "import x")
+    assert nb["cells"][1]["source"] == source
+
+
+def test_prepend_does_not_confuse_a_prefix_with_the_whole_line():
+    nb = _nb()
+    nb["cells"][1]["source"] = ["import x", "yz"]
+    assert prepend_to_first_code_cell(nb, "import x")
+    assert nb["cells"][1]["source"] == ["import x\n", "import x", "yz"]
 
 
 def test_prepend_without_code_cell():
